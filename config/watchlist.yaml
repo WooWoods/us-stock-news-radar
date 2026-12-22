@@ -1,0 +1,134 @@
+# US Stock News Radar configuration
+# Edit this file to customize your watchlist, subsidiary aliases, and catalyst keywords.
+
+premarket_move_threshold_pct: 5.0
+
+watchlist:
+  RCAT:
+    name: Red Cat Holdings
+    sector: Defense Drones
+    aliases:
+      - Red Cat
+      - Teal Drones
+      - Black Widow
+      - Steyr Motors
+      - FANG
+  ONDS:
+    name: Ondas Holdings
+    sector: Defense & Autonomous Drones
+    aliases:
+      - Ondas
+      - DZYNE
+      - DZYNE Technologies
+      - Cyberhawk
+      - Airobotics
+      - Iron Drone
+      - Dronebuster
+  UMAC:
+    name: Unusual Machines
+    sector: Drone Components
+    aliases:
+      - Unusual Machines
+      - Fat Shark
+      - Rotor Riot
+  AVAV:
+    name: AeroVironment
+    sector: Defense Drones & C-UAS
+    aliases:
+      - AeroVironment
+      - BlueHalo
+      - Switchblade
+      - LOCUST
+  KTOS:
+    name: Kratos Defense
+    sector: Defense Drones
+    aliases:
+      - Kratos Defense
+      - Valkyrie
+  # Mega-cap / tech examples (uncomment or add your own tickers anytime):
+  NVDA:
+    name: NVIDIA
+    sector: AI & Semiconductors
+    aliases:
+      - NVIDIA
+  TSLA:
+    name: Tesla
+    sector: EV & Autonomy
+    aliases:
+      - Tesla
+  PLTR:
+    name: Palantir
+    sector: Defense AI
+    aliases:
+      - Palantir
+
+catalyst_keywords:
+  contract:
+    - contract
+    - awarded
+    - IDIQ
+    - Pentagon
+    - U.S. Army
+    - DoD
+    - Navy
+    - Air Force
+    - NATO
+    - order
+    - backlog
+  ma:
+    - acquisition
+    - acquire
+    - merger
+    - tender offer
+    - takeover
+    - buyout
+    - acceptance threshold
+  regulatory:
+    - FDA
+    - FAA
+    - waiver
+    - approval
+    - FCC
+    - NDAA
+    - tariff
+    - ban
+    - clearance
+  earnings_guidance:
+    - earnings
+    - guidance
+    - raises outlook
+    - withdraws guidance
+    - beats
+    - misses
+    - revenue
+  dilution_risk:
+    - offering
+    - registered direct
+    - ATM offering
+    - convertible notes
+    - shelf registration
+    - class action
+
+sources:
+  sec_8k:
+    enabled: true
+    feed_url: https://www.sec.gov/cgi-bin/browse-edgar?action=getcurrent&type=8-K&owner=include&count=100&output=atom
+    tickers_url: https://www.sec.gov/files/company_tickers.json
+  yahoo_watchlist:
+    enabled: true
+    url_template: https://feeds.finance.yahoo.com/rss/2.0/headline?s={tickers}&region=US&lang=en-US
+  prnewswire:
+    enabled: true
+    feed_url: https://www.prnewswire.com/rss/news-releases-list.rss
+  financialjuice:
+    enabled: true
+    feed_url: https://www.financialjuice.com/feed.ashx?xy=rss
+  marketwatch:
+    enabled: true
+    feed_url: https://feeds.content.dowjones.io/public/rss/mw_topstories
+  cnbc:
+    enabled: true
+    feed_url: https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss01&id=100003114
+  google_news:
+    enabled: true
+    dod_query: "site:defense.gov OR site:war.gov contracts"

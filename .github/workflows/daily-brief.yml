@@ -1,0 +1,47 @@
+name: Daily US Stock News Brief
+
+on:
+  schedule:
+    # UTC 08:50 (北京时间 16:50, 美股盘前) & UTC 12:30 (北京时间 20:30, 盘前新闻高峰)
+    - cron: "50 8 * * 1-5"
+    - cron: "30 12 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  daily-brief:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore deduplication state
+        uses: actions/cache@v4
+        with:
+          path: state
+          key: news-radar-state-${{ github.run_id }}
+          restore-keys: |
+            news-radar-state-
+
+      - name: Run US Stock News Radar (Daily Mode)
+        env:
+          PYTHONPATH: src
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python -m us_stock_news_radar.cli --mode daily

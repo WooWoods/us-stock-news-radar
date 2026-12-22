@@ -1,0 +1,4 @@
+requests>=2.32.0
+PyYAML>=6.0.2
+yfinance>=0.2.50
+pytest>=8.0.0

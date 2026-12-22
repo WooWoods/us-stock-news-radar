@@ -1,0 +1,46 @@
+name: Premarket Catalyst Monitor
+
+on:
+  schedule:
+    # 每 15 分钟轮询一次: UTC 08:00-14:45 (北京时间 16:00-22:45, 覆盖美股盘前至开盘初段)
+    - cron: "*/15 8-14 * * 1-5"
+  workflow_dispatch:
+
+jobs:
+  premarket-monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "requirements.txt"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Restore deduplication state
+        uses: actions/cache@v4
+        with:
+          path: state
+          key: news-radar-state-${{ github.run_id }}
+          restore-keys: |
+            news-radar-state-
+
+      - name: Run US Stock News Radar (Monitor Mode)
+        env:
+          PYTHONPATH: src
+          FEISHU_WEBHOOK_URL: ${{ secrets.FEISHU_WEBHOOK_URL }}
+          FEISHU_SECRET: ${{ secrets.FEISHU_SECRET }}
+          DINGTALK_WEBHOOK_URL: ${{ secrets.DINGTALK_WEBHOOK_URL }}
+          DINGTALK_SECRET: ${{ secrets.DINGTALK_SECRET }}
+          WECOM_WEBHOOK_URL: ${{ secrets.WECOM_WEBHOOK_URL }}
+          SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+        run: python -m us_stock_news_radar.cli --mode monitor
