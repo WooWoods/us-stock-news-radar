@@ -290,7 +290,7 @@ def analyze_items_with_llm(
             {"role": "user", "content": "\n".join(payload_lines)},
         ],
         "temperature": 0.1,
-        "max_tokens": 1800,
+        "max_tokens": 4000,
     }
 
     url = f"{settings.llm_base_url}/chat/completions"
@@ -300,10 +300,10 @@ def analyze_items_with_llm(
             url,
             headers=headers,
             json={**base_body, "response_format": {"type": "json_object"}},
-            timeout=30,
+            timeout=90,
         )
         if resp.status_code == 400:
-            resp = requests.post(url, headers=headers, json=base_body, timeout=30)
+            resp = requests.post(url, headers=headers, json=base_body, timeout=90)
         resp.raise_for_status()
 
         content = resp.json()["choices"][0]["message"]["content"]
