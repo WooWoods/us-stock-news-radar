@@ -4,64 +4,78 @@
 premarket_move_threshold_pct: 5.0
 
 watchlist:
-  RCAT:
-    name: Red Cat Holdings
-    sector: Defense Drones
-    aliases:
-      - Red Cat
-      - Teal Drones
-      - Black Widow
-      - Steyr Motors
-      - FANG
-  ONDS:
-    name: Ondas Holdings
-    sector: Defense & Autonomous Drones
-    aliases:
-      - Ondas
-      - DZYNE
-      - DZYNE Technologies
-      - Cyberhawk
-      - Airobotics
-      - Iron Drone
-      - Dronebuster
-  UMAC:
-    name: Unusual Machines
-    sector: Drone Components
-    aliases:
-      - Unusual Machines
-      - Fat Shark
-      - Rotor Riot
-  AVAV:
-    name: AeroVironment
-    sector: Defense Drones & C-UAS
-    aliases:
-      - AeroVironment
-      - BlueHalo
-      - Switchblade
-      - LOCUST
-  KTOS:
-    name: Kratos Defense
-    sector: Defense Drones
-    aliases:
-      - Kratos Defense
-      - Valkyrie
-  # Mega-cap / tech examples (uncomment or add your own tickers anytime):
+  RKLB:
+    name: Rocket Lab
+    sector: Space Launch
+    aliases: [Rocket Lab, Neutron, Electron, Geost, Mynaric]
+  APP:
+    name: AppLovin
+    sector: Ad Tech
+    aliases: [AppLovin, Axon]
   NVDA:
     name: NVIDIA
     sector: AI & Semiconductors
-    aliases:
-      - NVIDIA
-  TSLA:
-    name: Tesla
-    sector: EV & Autonomy
-    aliases:
-      - Tesla
-  PLTR:
-    name: Palantir
-    sector: Defense AI
-    aliases:
-      - Palantir
-
+    aliases: [NVIDIA, Blackwell, Rubin]
+  AMD:
+    name: Advanced Micro Devices
+    sector: AI & Semiconductors
+    aliases: [AMD, Instinct, EPYC, ZT Systems]
+  MU:
+    name: Micron Technology
+    sector: Memory (DRAM/HBM)
+    aliases: [Micron, HBM]
+  SKHX:
+    name: SK hynix
+    sector: Memory (DRAM/HBM)
+    aliases: [SK hynix, SK Hynix, Hynix, SK Hynix ADR, HBM4]
+  OKLO:
+    name: Oklo
+    sector: Nuclear (SMR)
+    aliases: [Oklo, Aurora powerhouse]
+  SMR:
+    name: NuScale Power
+    sector: Nuclear (SMR)
+    aliases: [NuScale]
+  BE:
+    name: Bloom Energy
+    sector: Fuel Cells & Data Center Power
+    aliases: [Bloom Energy]
+  VRT:
+    name: Vertiv
+    sector: Data Center Infrastructure
+    aliases: [Vertiv]
+  SERV:
+    name: Serve Robotics
+    sector: Delivery Robots
+    aliases: [Serve Robotics, Vayu Robotics]
+  SPCX:
+    name: SpaceX
+    sector: Space Launch & Starlink
+    aliases: [SpaceX, Starlink, Starship, Falcon 9, Elon Musk SpaceX, SpaceX IPO]
+  ONDS:
+    name: Ondas Holdings
+    sector: Defense & Autonomous Drones
+    aliases: [Ondas, DZYNE, DZYNE Technologies, Cyberhawk, Airobotics, Iron Drone, Dronebuster]
+  UMAC:
+    name: Unusual Machines
+    sector: Drone Components
+    aliases: [Unusual Machines, Fat Shark, Rotor Riot]
+  SNDK:
+    name: Sandisk
+    sector: NAND Storage
+    aliases: [Sandisk, SanDisk]
+  SDGR:
+    name: Schrodinger
+    sector: AI Drug Discovery
+    aliases: [Schrodinger, Schrödinger]
+  NKE:
+    name: Nike
+    sector: Consumer
+    aliases: [Nike, Jordan Brand]
+  NFLX:
+    name: Netflix
+    sector: Streaming
+    aliases: [Netflix]
 catalyst_keywords:
   contract:
     - contract
