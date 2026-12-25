@@ -4,6 +4,7 @@ import base64
 import hashlib
 import hmac
 import logging
+import re
 import time
 from typing import Any, Dict, List, Optional
 from urllib.parse import quote_plus
@@ -17,6 +18,12 @@ logger = logging.getLogger(__name__)
 
 WEBHOOK_TIMEOUT_SEC = 10
 WECOM_MAX_BYTES = 3800
+FONT_TAG_RE = re.compile(r"</?font[^>]*>")
+
+
+def strip_font_tags(markdown_body: str) -> str:
+    """Remove Feishu-only <font> color tags for other channels."""
+    return FONT_TAG_RE.sub("", markdown_body)
 
 
 def sign_feishu(timestamp: str, secret: str) -> str:
@@ -167,7 +174,7 @@ def dispatch_notifications(
             send_dingtalk(
                 settings.dingtalk_webhook_url,
                 title,
-                markdown_body,
+                strip_font_tags(markdown_body),
                 secret=settings.dingtalk_secret,
             )
             sent_channels.append("dingtalk")
@@ -176,7 +183,7 @@ def dispatch_notifications(
 
     if settings.wecom_webhook_url:
         try:
-            send_wecom(settings.wecom_webhook_url, markdown_body)
+            send_wecom(settings.wecom_webhook_url, strip_font_tags(markdown_body))
             sent_channels.append("wecom")
         except Exception as exc:
             errors.append(f"wecom: {exc}")

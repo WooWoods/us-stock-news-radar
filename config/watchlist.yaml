@@ -2,6 +2,9 @@
 # Edit this file to customize your watchlist, subsidiary aliases, and catalyst keywords.
 
 premarket_move_threshold_pct: 5.0
+# Freshness windows: drop news older than this many hours
+daily_max_age_hours: 72
+monitor_max_age_hours: 6
 
 watchlist:
   RKLB:

@@ -6,6 +6,10 @@ from typing import List, Optional, Tuple
 from us_stock_news_radar.models import NewsItem, QuoteMover
 
 BJT_TZ = timezone(timedelta(hours=8))
+FRESHNESS_LEGEND = (
+    "<font color='grey'>新鲜度：🚨 2h内重磅 · 🔥 2h内 · ⚡ 2-8h · "
+    "🕒 8-24h · 💤 超过1天</font>"
+)
 
 
 def format_bjt_time(dt: Optional[datetime] = None) -> str:
@@ -32,8 +36,57 @@ def _sentiment_badge(
     return None
 
 
+def _format_age(hours: float) -> str:
+    """Return a short Chinese relative-age string."""
+    if hours < 1:
+        return f"{max(1, int(hours * 60))}分钟前"
+    if hours < 24:
+        return f"{int(hours)}小时前"
+    return f"{int(hours // 24)}天前"
+
+
+def _freshness_badge(item: NewsItem, now: Optional[datetime] = None) -> str:
+    """Return a freshness marker combining news age and price impact.
+
+    Tiers:
+        🚨 <=2h and high impact (or P1)  -> red, most price-sensitive
+        🔥 <=2h
+        ⚡ 2-8h
+        🕒 8-24h
+        💤 >24h                          -> grey, stale
+
+    Args:
+        item: NewsItem with ISO-8601 published_at.
+        now: Optional reference time (UTC) for testing.
+
+    Returns:
+        Markdown freshness marker, or empty string if timestamp is invalid.
+    """
+    try:
+        ts = datetime.fromisoformat(item.published_at.replace("Z", "+00:00"))
+    except ValueError:
+        return ""
+    if ts.tzinfo is None:
+        ts = ts.replace(tzinfo=timezone.utc)
+    hours = max(0.0, ((now or datetime.now(timezone.utc)) - ts).total_seconds() / 3600)
+    age = _format_age(hours)
+    high_impact = item.impact == "high" or item.priority == 1
+
+    if hours <= 2 and high_impact:
+        return f"<font color='red'>🚨 **{age}**</font>"
+    if hours <= 2:
+        return f"🔥 **{age}**"
+    if hours <= 8:
+        return f"⚡ {age}"
+    if hours <= 24:
+        return f"🕒 {age}"
+    return f"<font color='grey'>💤 {age}</font>"
+
+
 def _format_item_line(item: NewsItem) -> str:
     """Format a single NewsItem as a concise Markdown bullet."""
+    fresh = _freshness_badge(item)
+    fresh_part = f" {fresh}" if fresh else ""
     badge = _sentiment_badge(item.sentiment, item.impact)
     if badge or item.zh_title:
         header_parts: List[str] = []
@@ -44,7 +97,7 @@ def _format_item_line(item: NewsItem) -> str:
         prefix = f"{' | '.join(header_parts)} — " if header_parts else ""
         headline = item.zh_title or item.title
         link_part = f"[{headline}]({item.url})" if item.url else headline
-        line = f"- {prefix}{link_part} *({item.source})*"
+        line = f"- {prefix}{link_part} *({item.source})*{fresh_part}"
         if item.reason:
             line += f"\n  > 逻辑：{item.reason}"
         return line
@@ -56,8 +109,8 @@ def _format_item_line(item: NewsItem) -> str:
         tags.append("`" + ", ".join(item.matched_keywords[:3]) + "`")
     prefix = f"[{' | '.join(tags)}] " if tags else ""
     if item.url:
-        return f"- {prefix}[{item.title}]({item.url}) *({item.source})*"
-    return f"- {prefix}{item.title} *({item.source})*"
+        return f"- {prefix}[{item.title}]({item.url}) *({item.source})*{fresh_part}"
+    return f"- {prefix}{item.title} *({item.source})*{fresh_part}"
 
 
 def format_daily_brief(
@@ -126,6 +179,8 @@ def format_daily_brief(
     if len(sections) == 1:
         sections.append("本时段暂无新增重点新闻。")
 
+    sections.append(FRESHNESS_LEGEND)
+
     return title, "\n".join(sections).strip()
 
 
@@ -166,5 +221,7 @@ def format_realtime_alert(
         lines = ["**最新重磅消息**"]
         lines.extend(_format_item_line(i) for i in new_items[:12])
         sections.append("\n".join(lines))
+
+    sections.append("\n" + FRESHNESS_LEGEND)
 
     return title, "\n".join(sections).strip()

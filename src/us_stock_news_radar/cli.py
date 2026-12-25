@@ -12,6 +12,7 @@ from us_stock_news_radar.processor import (
     StateStore,
     analyze_items_with_llm,
     classify_and_score,
+    filter_recent_items,
 )
 from us_stock_news_radar.sources import fetch_all_sources, fetch_watchlist_quotes
 
@@ -78,6 +79,20 @@ def run_radar(
     threshold_pct = float(config.get("premarket_move_threshold_pct", 5.0))
 
     raw_items = fetch_all_sources(config, settings.sec_user_agent, state_path.parent)
+    max_age_hours = float(
+        config.get(
+            "daily_max_age_hours" if mode == "daily" else "monitor_max_age_hours",
+            36.0 if mode == "daily" else 6.0,
+        )
+    )
+    fetched_total = len(raw_items)
+    raw_items = filter_recent_items(raw_items, max_age_hours)
+    logger.info(
+        "Freshness filter (%.0fh): kept %d of %d items.",
+        max_age_hours,
+        len(raw_items),
+        fetched_total,
+    )
     scored_items = classify_and_score(raw_items, config)
     movers = fetch_watchlist_quotes(watchlist_tickers, threshold_pct=threshold_pct)
 

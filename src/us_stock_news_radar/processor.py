@@ -17,6 +17,31 @@ logger = logging.getLogger(__name__)
 STATE_RETENTION_DAYS = 7
 
 
+def filter_recent_items(items: List[NewsItem], max_age_hours: float) -> List[NewsItem]:
+    """Drop items published earlier than max_age_hours ago.
+
+    Args:
+        items: Raw NewsItem list.
+        max_age_hours: Maximum allowed age in hours.
+
+    Returns:
+        Items whose published_at is within the age window (unparseable kept).
+    """
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=max_age_hours)
+    kept: List[NewsItem] = []
+    for item in items:
+        try:
+            ts = datetime.fromisoformat(item.published_at.replace("Z", "+00:00"))
+            if ts.tzinfo is None:
+                ts = ts.replace(tzinfo=timezone.utc)
+        except ValueError:
+            kept.append(item)
+            continue
+        if ts >= cutoff:
+            kept.append(item)
+    return kept
+
+
 class StateStore:
     """Persists seen item IDs to prevent duplicate alerts across workflow runs."""
 
